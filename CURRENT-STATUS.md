@@ -1,0 +1,101 @@
+# Current Status — 2026-03-08
+
+## What Works
+
+- Board boots fully: U-Boot → kernel → MiSTer binary (v200202)
+- FPGA programs successfully with DE1-SoC menu.rbf ("Identified 8BIT core")
+- MiSTer.ini parsed correctly (4,245 bytes, all settings applied)
+- VGA output: 640x480@60 with `forced_scandoubler=1`
+- Menu displays 4 cores: Atari2600, C64, Genesis, SNES
+- USB keyboard detected and working (Apple Extended USB Keyboard)
+- OSD accessible via F12 — ROM loading works
+- **SNES core runs games** (Mario Collection 3 confirmed)
+- **Genesis core runs games** (Sonic the Hedgehog confirmed)
+- **C64 core works** (BASIC prompt, keyboard input)
+- USB gamepad working (ZhiXu Gamepad 0079:181c, mapped via OSD)
+- SSH access over ethernet (root@10.10.1.130, key auth working)
+- DIP switches confirmed: SW10 zig-zag (ON OFF ON OFF ON OFF)
+
+## Fixed This Session
+
+### INI Parser Bug — RESOLVED
+
+**Root cause:** FAT32 directory entry order. Both `MiSTer` and `MiSTer.ini` share the 8.3 base name `MISTER`. The old kernel's exfat driver resolved to the wrong file when the binary's directory entry appeared before the INI's.
+
+**Fix:** Copy `MiSTer.ini` to the SD card BEFORE `MiSTer` binary. The `flash-sd.sh` script already does this (updated in prior session). Confirmed working — serial output shows:
+
+```
+INI_PARSER : Opened file MiSTer.ini with size 4245 bytes.
+```
+
+### VGA 240p / "input timing not supported" — RESOLVED
+
+**Root cause:** Menu core outputs native 240p (529x240 @ 15.7kHz). Most VGA monitors need 31kHz+ horizontal sync.
+
+**Fix:** Set `forced_scandoubler=1` in MiSTer.ini. This doubles the scan rate to ~31kHz (480p), which standard VGA monitors can display.
+
+### SSH key auth not working — RESOLVED
+
+**Root cause:** `ssh-copy-id` created `/root/.ssh/` with mode 775 (group-writable). OpenSSH refuses authorized_keys when the directory permissions are too open.
+
+**Fix:** `chmod 700 /root/.ssh` on the MiSTer. Note: this fix lives in the loop-mounted linux.img, so it persists across reboots but would be lost if the SD card is reflashed. Consider baking the fix into linux.img or the flash script.
+
+## Configuration
+
+### MiSTer.ini (key settings)
+
+```ini
+forced_scandoubler=1   ; REQUIRED for VGA monitors (doubles 240p to 480p)
+vga_scaler=0           ; must be 0 (no HDMI scaler on DE1-SoC)
+video_mode=6           ; 640x480@60 — universal VGA support
+video_info=10          ; show video info on boot (debugging)
+```
+
+### Network
+
+- IP: 10.10.1.130 (DHCP from home network)
+- SSH: `ssh root@10.10.1.130` (key auth, or password `1`)
+- Services running: sshd, connman, ntpd, ProFTPD
+
+## Known Issues
+
+### Background static/noise on VGA
+
+The menu screen has visible static behind the core list. May be related to:
+- SW0-SW9 positions (currently all ON, try all OFF)
+- ADV7123 VGA DAC signal quality (hardware characteristic)
+- No background image loaded (no `menu.png` on card)
+
+### Untested cores
+
+- Atari 2600 — ROMs on card but not yet tested via OSD
+- Genesis — Sonic.rom on card but not yet tested via OSD
+
+### SSH key persistence
+
+The `.ssh` permissions fix is in the loop-mounted linux.img. Reflashing the SD card with `flash-sd.sh` will overwrite it. The flash script should be updated to:
+1. Mount linux.img after flashing
+2. Fix /root/.ssh permissions
+3. Copy authorized_keys
+
+## Serial Console
+
+UART is via FTDI USB on xmuse (`/dev/ttyUSB0`, 115200 baud). User `xram` needs sudo for access (not in `dialout` group).
+
+```bash
+sudo stty -F /dev/ttyUSB0 115200 cs8 -parenb -cstopb raw -echo
+sudo cat /dev/ttyUSB0
+```
+
+## ROMs on Card
+
+```
+/games/Atari2600/Asteroids.a26
+/games/Atari2600/Pac-Man.a26
+/games/Atari2600/Pitfall.a26
+/games/Atari2600/SpaceInvaders.a26
+/games/Genesis/Sonic.rom
+/games/SNES/MarioCollection3.smc
+```
+
+Use simple filenames — no spaces, parentheses, or special characters.

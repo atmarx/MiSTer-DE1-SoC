@@ -1,0 +1,29 @@
+# Large binary files — download from MiSTer-DE1-SoC GitHub org
+# See README.md for download links and file sizes
+linux/linux.img
+linux/zImage_dtb
+linux/uboot.img
+boot/MiSTer
+boot/menu.rbf
+
+# FPGA core bitstreams (download from MiSTer-DE1-SoC repos)
+cores/*.rbf
+cores/ao486/*.rbf
+
+# ao486 support files (large, user-provided)
+cores/ao486/DOS.vhd
+cores/ao486/bios/*.rom
+cores/ao486/floppy/FLOPPY.img
+
+# Game ROMs — copyrighted, do not distribute
+roms/
+cores/ao486/games/
+
+# C64 blank floppy (recreatable)
+extras/Empty.d64
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
+*~
+*.swp
