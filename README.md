@@ -196,7 +196,7 @@ ssh root@<ip>           # No password, or password "1"
 
 Check your DHCP server/router for the assigned IP. You can also find it via serial console or by scanning `nmap -sn <your-subnet>`.
 
-**Note**: After flashing, `~/.ssh` permissions may need fixing (`chmod 700 /root/.ssh`) for key auth to work.
+**SSH key injection**: Place your public key at `extras/authorized_keys` before flashing — the script will inject it into `linux.img` with correct permissions. No manual chmod needed.
 
 ## Serial Console (Debugging)
 

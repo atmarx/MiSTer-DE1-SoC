@@ -71,12 +71,13 @@ The menu screen has visible static behind the core list. May be related to:
 - Atari 2600 — ROMs on card but not yet tested via OSD
 - Genesis — Sonic.rom on card but not yet tested via OSD
 
-### SSH key persistence
+### SSH key persistence — RESOLVED
 
-The `.ssh` permissions fix is in the loop-mounted linux.img. Reflashing the SD card with `flash-sd.sh` will overwrite it. The flash script should be updated to:
-1. Mount linux.img after flashing
-2. Fix /root/.ssh permissions
-3. Copy authorized_keys
+The flash script now mounts `linux.img` after copying and injects SSH authorized_keys with correct permissions (`.ssh` 700, `authorized_keys` 600). Place your public key at `extras/authorized_keys` before flashing:
+
+```bash
+cp ~/.ssh/id_ed25519.pub extras/authorized_keys
+```
 
 ## Serial Console
 

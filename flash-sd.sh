@@ -127,6 +127,24 @@ if [ -d "$SCRIPT_DIR/cores/ao486" ]; then
     fi
 fi
 
+# Inject SSH authorized_keys into linux.img if available
+if [ -f "$SCRIPT_DIR/extras/authorized_keys" ]; then
+    echo "--- Injecting SSH authorized_keys into linux.img..."
+    LINUX_IMG="$MOUNT_DIR/linux/linux.img"
+    IMG_MOUNT=$(mktemp -d)
+    mount -o loop "$LINUX_IMG" "$IMG_MOUNT"
+    mkdir -p "$IMG_MOUNT/root/.ssh"
+    chmod 700 "$IMG_MOUNT/root/.ssh"
+    cp "$SCRIPT_DIR/extras/authorized_keys" "$IMG_MOUNT/root/.ssh/authorized_keys"
+    chmod 600 "$IMG_MOUNT/root/.ssh/authorized_keys"
+    umount "$IMG_MOUNT"
+    rmdir "$IMG_MOUNT"
+    echo "    SSH keys installed (permissions fixed)"
+else
+    echo "--- Skipping SSH key injection (no extras/authorized_keys found)"
+    echo "    To enable: cp ~/.ssh/id_ed25519.pub extras/authorized_keys"
+fi
+
 echo "--- Syncing..."
 sync
 
