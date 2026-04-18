@@ -66,11 +66,6 @@ The menu screen has visible static behind the core list. May be related to:
 - ADV7123 VGA DAC signal quality (hardware characteristic)
 - No background image loaded (no `menu.png` on card)
 
-### Untested cores
-
-- Atari 2600 — ROMs on card but not yet tested via OSD
-- Genesis — Sonic.rom on card but not yet tested via OSD
-
 ### SSH key persistence — RESOLVED
 
 The flash script now mounts `linux.img` after copying and injects SSH authorized_keys with correct permissions (`.ssh` 700, `authorized_keys` 600). Place your public key at `extras/authorized_keys` before flashing:
