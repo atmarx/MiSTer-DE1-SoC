@@ -86,9 +86,9 @@ echo "--- Mounting $P1 at $MOUNT_DIR..."
 mount "$P1" "$MOUNT_DIR"
 
 echo "--- Copying files..."
-# Copy MiSTer.ini BEFORE MiSTer binary — the old kernel's vfat driver
-# may resolve to the wrong file when both share 8.3 base name "MISTER".
-# Having the .ini's directory entry first in the FAT may help.
+# Copy order is historical, not load-bearing.  An early INI-ignored bug was
+# blamed on an 8.3 collision between MiSTer and MiSTer.ini — wrong, their
+# short names (MISTER / MISTER.INI) are distinct.  See CURRENT-STATUS.md.
 cp "$SCRIPT_DIR/boot/MiSTer.ini" "$MOUNT_DIR/"
 cp "$SCRIPT_DIR/boot/menu.rbf"   "$MOUNT_DIR/"
 cp "$SCRIPT_DIR/boot/MiSTer"     "$MOUNT_DIR/"

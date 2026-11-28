@@ -226,11 +226,11 @@ Wrong DIP switches or wrong `menu.rbf`.
 
 The menu core outputs native 240p (529x240 @ 15.7kHz) if `forced_scandoubler` isn't set. Standard VGA monitors need 31kHz+ horizontal sync.
 
-### MiSTer.ini settings ignored (reads binary instead)
+### MiSTer.ini settings ignored
 
-Both `MiSTer` and `MiSTer.ini` share the 8.3 FAT name `MISTER`. The old kernel's vfat driver can resolve to the wrong file.
+Seen once during bring-up; a clean reflash with `flash-sd.sh` fixed it.  Root cause never pinned down.  (An earlier version of this README blamed an 8.3 FAT name collision between `MiSTer` and `MiSTer.ini` — that was wrong; their short names are `MISTER` and `MISTER.INI`, which don't collide.)
 
-**Fix**: Copy `MiSTer.ini` to the card BEFORE the `MiSTer` binary. The `flash-sd.sh` script already does this.
+Check serial output for `INI_PARSER : Opened file MiSTer.ini with size N bytes.` — `N` should match the file on the card.  If not, reflash.
 
 ### Kernel panic on boot
 
