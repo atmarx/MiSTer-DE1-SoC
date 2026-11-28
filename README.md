@@ -20,7 +20,7 @@ The FPGA chips are different — `.rbf` bitstream files compiled for DE10-Nano w
 
 - **VGA**: DB-15 connector → VGA monitor (no HDMI on this board)
 - **USB**: USB-A ports for keyboard, controllers, storage
-- **Ethernet**: RJ-45 HPS Ethernet (DHCP, SSH enabled, root/no password)
+- **Ethernet**: RJ-45 HPS Ethernet (DHCP, SSH enabled, root / password `1`)
 - **UART**: Mini-USB serial console (115200 baud) for boot debugging
 - **Power**: 12V DC barrel jack
 
@@ -191,7 +191,7 @@ Multiple controllers work simultaneously for multiplayer.
 MiSTer's Linux has sshd enabled by default:
 
 ```bash
-ssh root@<ip>           # No password, or password "1"
+ssh root@<ip>           # password: 1
 ```
 
 Check your DHCP server/router for the assigned IP. You can also find it via serial console or by scanning `nmap -sn <your-subnet>`.
@@ -260,11 +260,10 @@ Requires 2mm pitch jumper wires. No software dependencies — uses `i2cset` from
 
 ## Future Ideas
 
-- **Bluetooth controllers**: USB BT dongle for wireless gamepads (MiSTer has built-in pairing support)
-- **ao486 DOS gaming**: Doom, Wolfenstein 3D, and other DOS classics on FPGA hardware
-- **More cores**: NeoGeo, Amiga, TurboGrafx-16, and 30+ other systems available
-- **OLED status display**: Tiny I2C display showing current core, IP, system stats (script included)
-- **Button-controlled display**: Wire pushbuttons to HPS GPIO pins on LTC header for page cycling
+- **ao486 DOS gaming**: Doom and Wolfenstein 3D on FPGA hardware — core, BIOS, and FreeDOS floppy are staged (see above), install not done yet
+- **More cores**: NeoGeo, Amiga, TurboGrafx-16, and 30+ other systems in the org, untested
+- **Bluetooth controllers**: USB BT dongle, MiSTer has built-in pairing
+- **Button-controlled OLED**: pushbuttons on HPS GPIO (LTC header) to cycle status pages
 
 ## File Sizes (for verification)
 

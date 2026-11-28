@@ -1,4 +1,4 @@
-# Current Status — 2026-03-08
+# Current Status — updated 2026-11-27
 
 ## What Works
 
@@ -16,7 +16,7 @@
 - SSH access over ethernet (root@10.10.1.130, key auth working)
 - DIP switches confirmed: SW10 zig-zag (ON OFF ON OFF ON OFF)
 
-## Fixed This Session
+## Bring-up Notes (resolved)
 
 ### INI Parser Bug — RESOLVED
 
@@ -34,11 +34,15 @@ INI_PARSER : Opened file MiSTer.ini with size 4245 bytes.
 
 **Fix:** Set `forced_scandoubler=1` in MiSTer.ini. This doubles the scan rate to ~31kHz (480p), which standard VGA monitors can display.
 
-### SSH key auth not working — RESOLVED
+### SSH key auth — RESOLVED
 
-**Root cause:** `ssh-copy-id` created `/root/.ssh/` with mode 775 (group-writable). OpenSSH refuses authorized_keys when the directory permissions are too open.
+**Root cause:** `ssh-copy-id` created `/root/.ssh/` with mode 775.  OpenSSH refuses `authorized_keys` when the directory is group-writable.
 
-**Fix:** `chmod 700 /root/.ssh` on the MiSTer. Note: this fix lives in the loop-mounted linux.img, so it persists across reboots but would be lost if the SD card is reflashed. Consider baking the fix into linux.img or the flash script.
+**Fix:** `flash-sd.sh` now mounts `linux.img` after copying and injects keys with correct permissions (`.ssh` 700, `authorized_keys` 600).  Put your public key at `extras/authorized_keys` before flashing:
+
+```bash
+cp ~/.ssh/id_ed25519.pub extras/authorized_keys
+```
 
 ## Configuration
 
@@ -66,13 +70,13 @@ The menu screen has visible static behind the core list. May be related to:
 - ADV7123 VGA DAC signal quality (hardware characteristic)
 - No background image loaded (no `menu.png` on card)
 
-### SSH key persistence — RESOLVED
+Goes away once a core loads.
 
-The flash script now mounts `linux.img` after copying and injects SSH authorized_keys with correct permissions (`.ssh` 700, `authorized_keys` 600). Place your public key at `extras/authorized_keys` before flashing:
+## Next Up
 
-```bash
-cp ~/.ssh/id_ed25519.pub extras/authorized_keys
-```
+- **ao486**: core, BIOS, empty 512 MB VHD, and FreeDOS floppy are staged — needs a DOS install session at the bench
+- **OLED status display**: `extras/oled-status.sh` written, wiring documented in README, not yet tested on hardware
+- **INI copy-order bench test**: see the INI parser note above
 
 ## Serial Console
 
