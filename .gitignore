@@ -19,6 +19,9 @@ cores/ao486/floppy/FLOPPY.img
 roms/
 cores/ao486/games/
 
+# Your SSH public key, injected into linux.img by flash-sd.sh
+extras/authorized_keys
+
 # C64 blank floppy (recreatable)
 extras/Empty.d64
 
