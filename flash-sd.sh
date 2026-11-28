@@ -86,9 +86,10 @@ echo "--- Mounting $P1 at $MOUNT_DIR..."
 mount "$P1" "$MOUNT_DIR"
 
 echo "--- Copying files..."
-# Copy order is historical, not load-bearing.  An early INI-ignored bug was
+# Keep MiSTer.ini first — empirically it fixed an INI-ignored bug.  It was
 # blamed on an 8.3 collision between MiSTer and MiSTer.ini — wrong, their
-# short names (MISTER / MISTER.INI) are distinct.  See CURRENT-STATUS.md.
+# short names (MISTER / MISTER.INI) are distinct.  If order matters it's a
+# userspace readdir-order effect.  See CURRENT-STATUS.md.
 cp "$SCRIPT_DIR/boot/MiSTer.ini" "$MOUNT_DIR/"
 cp "$SCRIPT_DIR/boot/menu.rbf"   "$MOUNT_DIR/"
 cp "$SCRIPT_DIR/boot/MiSTer"     "$MOUNT_DIR/"

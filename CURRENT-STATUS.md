@@ -20,9 +20,9 @@
 
 ### INI Parser Bug — RESOLVED
 
-**Root cause:** Unknown.  The original write-up blamed an 8.3 short-name collision between `MiSTer` and `MiSTer.ini` — that's wrong.  Their short names are `MISTER` (blank extension) and `MISTER.INI`, two distinct directory entries, and the kernel's vfat driver opens an exact path, not a first-found prefix match.  (The old note also said "exfat" while the card is FAT32 — another tell it was a story fitted to the result.)  The symptom went away on a reflash that also changed the copy order; the order change is the likely red herring.
+**Root cause:** Unknown.  The original write-up blamed an 8.3 short-name collision between `MiSTer` and `MiSTer.ini` — that's wrong.  Their short names are `MISTER` (blank extension) and `MISTER.INI`, two distinct directory entries, and the kernel's vfat driver opens an exact path, not a first-found prefix match.  (The old note also said "exfat" while the card is FAT32 — another tell it was a story fitted to the result.)  The symptom went away on the reflash that moved `MiSTer.ini` ahead of `MiSTer`, so order may genuinely matter — but if it does, the mechanism is userspace, not the kernel: on a fresh FAT32 card `readdir()` returns entries in creation order, and any code in the MiSTer binary that scans the root and takes the first loose match (e.g. alt-INI discovery) would be order-sensitive.  Unverified.  Bench test: flash with `MiSTer` copied first and compare the `INI_PARSER ... size N` serial line against 4245.
 
-**What we know works:** a fresh flash via `flash-sd.sh` (which happens to copy `MiSTer.ini` before `MiSTer` — harmless, kept).  Serial output after:
+**What we know works:** a fresh flash via `flash-sd.sh` (which copies `MiSTer.ini` before `MiSTer` — keep it that way until the bench test says otherwise).  Serial output after:
 
 ```
 INI_PARSER : Opened file MiSTer.ini with size 4245 bytes.
